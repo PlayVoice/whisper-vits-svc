@@ -14,11 +14,7 @@ def load_model(path) -> Whisper:
     checkpoint = torch.load(path, map_location="cpu")
     dims = ModelDimensions(**checkpoint["dims"])
     print(dims)
-    model = Whisper(dims)
-    del model.decoder
-    cut = len(model.encoder.blocks) // 4
-    cut = -1 * cut
-    del model.encoder.blocks[cut:]
+    model = Whisper(dims, svc_encoder_only=True)
     model.load_state_dict(checkpoint["model_state_dict"], strict=False)
     model.eval()
     model.half()

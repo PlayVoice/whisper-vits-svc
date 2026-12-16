@@ -199,16 +199,22 @@ class TextDecoder(nn.Module):
 
 
 class Whisper(nn.Module):
-    def __init__(self, dims: ModelDimensions):
+    def __init__(self, dims: ModelDimensions, *, svc_encoder_only: bool = False):
         super().__init__()
         self.dims = dims
+        layers = dims.n_audio_layer
+        if svc_encoder_only:
+            # Match the SVC loaders' original blocks[:-(layers // 4)] slice.
+            layers = layers - layers // 4 if layers >= 4 else 0
         self.encoder = AudioEncoder(
             self.dims.n_mels,
             self.dims.n_audio_ctx,
             self.dims.n_audio_state,
             self.dims.n_audio_head,
-            self.dims.n_audio_layer,
+            layers,
         )
+        if svc_encoder_only:
+            return
         self.decoder = TextDecoder(
             self.dims.n_vocab,
             self.dims.n_text_ctx,
